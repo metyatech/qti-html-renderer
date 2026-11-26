@@ -1783,6 +1783,50 @@ test('scorer rubric criteria come from qti-rubric-block > p', () => {
   ]);
 });
 
+test('scorer rubric examples attach only to the immediately preceding direct criterion', () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqti_v3p0" identifier="item-rubric-examples" title="Rubric Examples">
+  <qti-item-body>
+    <p>Question</p>
+    <qti-rubric-block view="scorer">
+      <p>[3] Complete explanation</p>
+      <ul class="guide scoring-examples">
+        <li>  Include a clear reason.  </li>
+      </ul>
+      <p>[2] Support the conclusion</p>
+      <ul class="scoring-examples">
+        <li>Use a relevant fact.</li>
+        <li>  Connect the fact to the conclusion.  </li>
+        <li>   </li>
+      </ul>
+      <p>[1] Check the result</p>
+      <ul class="other-guidance"><li>This is not a scoring example.</li></ul>
+      <p>[4] Finish the rubric</p>
+      <ul class="scoring-examples"><li> </li><li><span> </span></li></ul>
+      <div><p>[99] Nested text is not a criterion.</p></div>
+    </qti-rubric-block>
+  </qti-item-body>
+</qti-assessment-item>`;
+
+  const scoring = renderQtiItemForScoring(xml);
+  const report = renderQtiItemForReport(xml, 'item-rubric-examples');
+
+  assert.deepEqual(scoring.rubricCriteria, [
+    { index: 1, points: 3, text: 'Complete explanation', examples: ['Include a clear reason.'] },
+    {
+      index: 2,
+      points: 2,
+      text: 'Support the conclusion',
+      examples: ['Use a relevant fact.', 'Connect the fact to the conclusion.'],
+    },
+    { index: 3, points: 1, text: 'Check the result' },
+    { index: 4, points: 4, text: 'Finish the rubric' },
+  ]);
+  assert.equal(scoring.rubricCriteria.length, 4);
+  assert.deepEqual(report.rubricCriteria, scoring.rubricCriteria);
+  assert.equal(report.itemMaxScore, 10);
+});
+
 test('rich markup inside canonical code survives scoring, report, and explanations', () => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqti_v3p0" identifier="item-rich-code" title="Rich Code">

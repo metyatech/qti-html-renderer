@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 — 2026-11-26
+
+### Added
+
+- Expose non-scoring rubric examples on their immediately preceding scorer
+  criterion as an optional `examples` array.
+
 ## 0.2.1 — 2026-08-14
 
 ### Fixed

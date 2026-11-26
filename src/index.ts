@@ -5,6 +5,7 @@ export interface RubricCriterion {
   index: number;
   points: number;
   text: string;
+  examples?: string[];
 }
 
 export interface ChoiceOption {
@@ -217,12 +218,34 @@ const extractRubricCriteria = (itemBody: Element): RubricCriterion[] => {
   const rubricBlocks = getElementsByLocalName(itemBody, 'qti-rubric-block');
   const scorer = rubricBlocks.find((block) => block.getAttribute('view') === 'scorer');
   if (!scorer) return [];
-  const lines = getElementsByLocalName(scorer, 'p');
+  const children = Array.from(scorer.childNodes).filter(
+    (child): child is Element => child.nodeType === NODE_TYPES.ELEMENT_NODE,
+  );
   const criteria: RubricCriterion[] = [];
-  for (const line of lines) {
-    const text = line.textContent?.trim() ?? '';
+  for (let index = 0; index < children.length; index += 1) {
+    const child = children[index];
+    if (child.localName.toLowerCase() !== 'p') continue;
+
+    const text = child.textContent?.trim() ?? '';
     const parsed = parseCriterionText(text);
-    criteria.push({ index: criteria.length + 1, points: parsed.points, text: parsed.text });
+    const criterion: RubricCriterion = {
+      index: criteria.length + 1,
+      points: parsed.points,
+      text: parsed.text,
+    };
+    const next = children[index + 1];
+    const isScoringExamples =
+      next?.localName.toLowerCase() === 'ul' &&
+      (next.getAttribute('class') ?? '').split(/\s+/).includes('scoring-examples');
+    if (isScoringExamples) {
+      const examples = Array.from(next.childNodes)
+        .filter((example): example is Element => example.nodeType === NODE_TYPES.ELEMENT_NODE)
+        .filter((example) => example.localName.toLowerCase() === 'li')
+        .map((example) => example.textContent?.trim() ?? '')
+        .filter((example) => example !== '');
+      if (examples.length > 0) criterion.examples = examples;
+    }
+    criteria.push(criterion);
   }
   return criteria;
 };

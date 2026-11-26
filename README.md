@@ -50,6 +50,14 @@ parsed.interactions;
 parsed.candidateExplanationHtml;
 ```
 
+Each scorer rubric criterion includes its `index`, `points`, and `text`. When a
+criterion is immediately followed by a `<ul class="scoring-examples">`, its
+non-empty list item text is also returned as an `examples: string[]` property.
+These examples are explanatory guidance associated with that criterion; they
+do not add criteria or points and do not limit other acceptable responses. The
+`examples` property is omitted when the list has no non-empty items or no such
+list follows the criterion.
+
 You can customize generated HTML via options:
 
 ```ts
